@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Cumpleaños Nare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000000; /* FONDO NEGRO */
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* --- ELEMENTOS DE LA LLUVIA (FLORES Y CORAZONES) --- */
+        .rain-element {
+            position: fixed;
+            top: -10vh;
+            user-select: none;
+            z-index: 1;
+            animation: fall linear forwards;
+            font-weight: bold;
+        }
+
+        /* Colores específicos */
+        .purple-heart {
+            color: #800080; /* Morado */
+        }
+        
+        .lilac-flower {
+            color: #D8B2D1; /* Color Lila suave */
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* --- EL SOBRE (CONTENEDOR) --- */
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        /* La caja base del sobre */
+        .envelope {
+            width: 300px;
+            height: 200px;
+            background-color: #6a1b9a; /* Morado oscuro */
+            position: relative;
+            box-shadow: 0 0 40px rgba(106, 27, 154, 0.4); /* Resplandor morado suave para que se vea en el negro */
+        }
+
+        /* --- CAPAS DEL SOBRE --- */
+        
+        /* 1. La hoja interna (Preview) */
+        .paper-preview {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 270px;
+            height: 180px;
+            background-color: white;
+            z-index: 2; 
+            transition: transform 0.8s ease-in-out;
+            border-radius: 2px;
+        }
+        
+        .paper-preview::after {
+            content: '';
+            position: absolute;
+            top: 20px; left: 20px; right: 20px;
+            height: 2px;
+            background: #ddd;
+            box-shadow: 0 10px 0 #ddd, 0 20px 0 #ddd, 0 30px 0 #ddd;
+        }
+
+        /* 2. Bolsillo del sobre */
+        .pocket {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .pocket::before { /* Solapa Izquierda */
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 0; height: 0;
+            border-top: 100px solid transparent;
+            border-bottom: 100px solid transparent;
+            border-left: 150px solid #8e24aa;
+            border-top-left-radius: 5px;
+            border-bottom-left-radius: 5px;
+        }
+        .pocket::after { /* Solapa Derecha */
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 0; height: 0;
+            border-top: 100px solid transparent;
+            border-bottom: 100px solid transparent;
+            border-right: 150px solid #8e24aa;
+            border-top-right-radius: 5px;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .pocket-bottom { /* Solapa Inferior */
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 110px solid #ab47bc;
+            border-bottom-left-radius: 5px;
+            border-bottom-right-radius: 5px;
+        }
+
+        /* 3. Solapa Superior (Cierre) */
+        .flap-top {
+            position: absolute;
+            top: 0; left: 0;
+            width: 0; height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #7b1fa2;
+            z-index: 4;
+            transform-origin: top;
+            transition: transform 0.6s ease, z-index 0.2s;
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+        }
+
+        /* --- CORAZÓN NEGRO PLANO (Sello) --- */
+        .heart-seal {
+            position: absolute;
+            top: 58%;
+            left: 50%;
+            width: 30px;
+            height: 30px;
+            background-color: black;
+            z-index: 5;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+
+        .heart-seal::before,
+        .heart-seal::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: black;
+            border-radius: 50%;
+        }
+
+        .heart-seal::before { top: -15px; left: 0; }
+        .heart-seal::after { left: 15px; top: 0; }
+
+        /* --- CLASES DE ANIMACIÓN --- */
+        .envelope-wrapper.open .flap-top {
+            transform: rotateX(180deg);
+            z-index: 1; 
+        }
+        .envelope-wrapper.open .heart-seal { opacity: 0; }
+        .envelope-wrapper.open .paper-preview {
+            transform: translateY(-120px); 
+            z-index: 4; 
+        }
+        .hide-envelope-completely { display: none; }
+
+        /* --- LA CARTA FINAL --- */
+        .letter-container {
+            display: none;
+            position: relative;
+            width: 80%;
+            max-width: 600px;
+            height: 70vh;
+            background-color: #fff;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2); /* Sombra blanca sutil */
+            z-index: 20;
+            opacity: 0;
+            transform: translateY(50px) scale(0.8);
+            transition: all 0.6s ease-out;
+            border-radius: 2px;
+            background-image: linear-gradient(#f1f1f1 1px, transparent 1px);
+            background-size: 100% 1.5em;
+        }
+
+        .show-letter {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 30px;
+            color: #555;
+            cursor: pointer;
+            z-index: 25;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+        }
+        .close-btn:hover { color: #000; }
+
+        .letter-content {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            line-height: 1.5em;
+            color: #4a4a4a;
+            height: 100%;
+            overflow-y: auto;
+            padding-right: 10px;
+            text-align: justify;
+        }
+        .letter-content::-webkit-scrollbar { width: 8px; }
+        .letter-content::-webkit-scrollbar-thumb { background-color: #d1c4e9; border-radius: 4px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="envelope-wrapper" onclick="openEnvelope()">
+        <div class="envelope">
+            <div class="paper-preview"></div>
+            
+            <div class="pocket">
+                <div class="pocket-bottom"></div>
+            </div>
+            
+            <div class="flap-top"></div>
+            
+            <!-- Corazón negro dibujado con CSS -->
+            <div class="heart-seal"></div>
+        </div>
+    </div>
+
+    <div class="letter-container" id="letter-view">
+        <span class="close-btn" onclick="closeLetter()">&times;</span>
+        <div class="letter-content">
+            <p>Hoy es tu cumple, amiga, y te quiero felicitar no solo por el hecho de ser tu cumpleaños, sino también por todos los logros que has conseguido en todos estos años. No solo siendo uno de ellos el ser para mí una amiga, una familia y confidente, sino también esos logros personales en tu vida que te formaron como la persona que sos.</p>
+            
+            <p>Hoy es tu día y se trata de vos, y lo único que deseo es que la pases muy bien en este día especial en el cual te celebramos, no solo tu existencia, sino la bella persona que sos.</p>
+            
+            <p>Gracias por estar y por darle al mundo lo mejor y más lindo de tu persona, y espero que este nuevo año te regale experiencias nuevas, buenos momentos y un año tranquilo, el cual disfrutes y te haga feliz, para que nunca te falten ganas de vivir siendo vos misma.</p>
+            
+            <p>Sos una hermosa e increíble persona y estoy muy agradecida y feliz de ser tu amiga y de que me permitas formar parte de tu vida.</p>
+            
+            <p style="text-align: center; margin-top: 20px; font-weight: 700;">Feliz cumple, Nare. Te amo mucho.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- LLUVIA MIXTA (CORAZONES Y FLORES) ---
+        function createRainElement() {
+            const el = document.createElement('div');
+            el.classList.add('rain-element');
+            
+            // Decisión aleatoria: 50% corazón, 50% flor
+            const isHeart = Math.random() > 0.5;
+
+            if (isHeart) {
+                el.innerHTML = '❤'; 
+                el.classList.add('purple-heart');
+            } else {
+                el.innerHTML = '✿'; // Símbolo de flor
+                el.classList.add('lilac-flower');
+            }
+
+            el.style.left = Math.random() * 100 + "vw";
+            el.style.fontSize = (Math.random() * 20 + 15) + "px"; // Tamaño variable
+            el.style.animationDuration = (Math.random() * 2 + 3) + "s";
+            
+            document.body.appendChild(el);
+            
+            setTimeout(() => { el.remove(); }, 5000);
+        }
+
+        // Crear elementos con más frecuencia para que se vea tupido
+        setInterval(createRainElement, 200);
+
+
+        // --- ANIMACIÓN SOBRE/CARTA ---
+        function openEnvelope() {
+            const wrapper = document.getElementById('envelope-wrapper');
+            const letterView = document.getElementById('letter-view');
+
+            wrapper.classList.add('open');
+
+            setTimeout(() => {
+                wrapper.classList.add('hide-envelope-completely');
+                wrapper.style.display = 'none';
+
+                letterView.style.display = 'block';
+                setTimeout(() => {
+                    letterView.classList.add('show-letter');
+                }, 50);
+
+            }, 800);
+        }
+
+        function closeLetter() {
+            const wrapper = document.getElementById('envelope-wrapper');
+            const letterView = document.getElementById('letter-view');
+
+            letterView.classList.remove('show-letter');
+
+            setTimeout(() => {
+                letterView.style.display = 'none';
+                
+                wrapper.style.display = 'block';
+                wrapper.classList.remove('hide-envelope-completely');
+                
+                setTimeout(() => {
+                    wrapper.classList.remove('open');
+                }, 100);
+
+            }, 600);
+        }
+    </script>
+</body>
+</html>
